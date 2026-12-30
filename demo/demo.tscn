@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demo/demo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/street_car/street_car_3d.tscn" id="2"]
+[ext_resource type="Script" path="res://addons/street_car/street_car_camera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://addons/street_car/sim/sim_car_3d.tscn" id="4"]
+[ext_resource type="Script" path="res://demo/area/area.gd" id="5"]
+[ext_resource type="Texture2D" path="res://demo/area/sky_1k.hdr" id="6"]
+[ext_resource type="Script" path="res://addons/street_car/nitrous.gd" id="7"]
+[ext_resource type="Script" path="res://addons/street_car/sim/crash_damage.gd" id="8"]
+[ext_resource type="Script" path="res://addons/street_car/street_car_tuning.gd" id="9"]
+
+[sub_resource type="Resource" id="drift"]
+script = ExtResource("9")
+brake_to_drift = true
+
+[sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
+panorama = ExtResource("6")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 4
+tonemap_exposure = 1.3
+
+[node name="Demo" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 35, 0)
+light_energy = 1.4
+light_color = Color(1, 0.95, 0.87, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 90.0
+
+[node name="Area" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="StreetCar" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 50)
+tuning = SubResource("drift")
+
+[node name="SimCar" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 50)
+player_controlled = false
+
+[node name="Nitrous" type="Node" parent="StreetCar" node_paths=PackedStringArray("car")]
+script = ExtResource("7")
+car = NodePath("..")
+
+[node name="Nitrous" type="Node" parent="SimCar" node_paths=PackedStringArray("car")]
+script = ExtResource("7")
+car = NodePath("..")
+
+[node name="CrashDamage" type="Node" parent="SimCar" node_paths=PackedStringArray("car")]
+script = ExtResource("8")
+car = NodePath("..")
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3")
+target = NodePath("../StreetCar")
+
+[node name="Hud" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SimCarTuning" format=3]
+
+[ext_resource type="Script" path="res://addons/street_car/sim/sim_car_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+mass = 1720.0
+mass_height = 0.56
+front_weight = 0.55
+inertia = Vector3(2700, 3000, 700)
+drag_area = 0.8
+front_spring = 31000.0
+rear_spring = 26000.0
+bump_damping = 2300.0
+rebound_damping = 3400.0
+front_anti_roll = 13000.0
+rear_anti_roll = 9000.0
+front_grip = 1.0
+rear_grip = 0.98
+falloff = 1.3
+peak_torque = 580.0
+peak_torque_rpm = 3600.0
+redline_rpm = 6000.0
+engine_inertia = 0.25
+engine_drag = 80.0
+gear_ratios = PackedFloat32Array(2.9, 1.8, 1.3, 1.0, 0.75)
+final_drive = 3.3
+shift_time = 0.3
+clutch_torque = 1200.0
+diff_lock = 0.5
+brake_torque = 7400.0
+max_steer_degrees = 38.0
