@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/street_car/sim/sim_car_3d.gd" id="1"]
+[ext_resource type="Script" path="res://addons/street_car/effects/tyre_smoke.gd" id="3"]
+[ext_resource type="Script" path="res://addons/street_car/effects/skid_marks.gd" id="4"]
+[ext_resource type="Script" path="res://addons/street_car/effects/car_sound.gd" id="5"]
+[ext_resource type="PackedScene" path="res://addons/street_car/models/concept_car_body.gltf" id="body"]
+[ext_resource type="PackedScene" path="res://addons/street_car/models/concept_wheel_left.gltf" id="wheel_left"]
+[ext_resource type="PackedScene" path="res://addons/street_car/models/concept_wheel_right.gltf" id="wheel_right"]
+[ext_resource type="Script" path="res://addons/street_car/models/car_paint.gd" id="paint"]
+
+[sub_resource type="PhysicsMaterial" id="bodywork"]
+friction = 0.25
+bounce = 0.1
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.9, 0.66, 4)
+
+[sub_resource type="Gradient" id="puff_gradient"]
+colors = PackedColorArray(1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_texture"]
+gradient = SubResource("puff_gradient")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.95, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="puff_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("puff_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="puff"]
+material = SubResource("puff_material")
+
+[sub_resource type="Curve" id="puff_growth"]
+_data = [Vector2(0, 0.25), 0.0, 1.5, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="puff_fade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="SimCar" type="RigidBody3D" node_paths=PackedStringArray("wheels")]
+physics_material_override = SubResource("bodywork")
+script = ExtResource("1")
+wheels = [NodePath("FrontLeft"), NodePath("FrontRight"), NodePath("RearLeft"), NodePath("RearRight")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, -0.14)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" parent="Visual" instance=ExtResource("body")]
+script = ExtResource("paint")
+color = Color(0.02, 0.12, 0.45, 1)
+trim_color = Color(0.02, 0.02, 0.025, 1)
+
+[node name="FrontLeft" parent="." instance=ExtResource("wheel_left")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.353, -1.288)
+
+[node name="FrontRight" parent="." instance=ExtResource("wheel_right")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.353, -1.288)
+
+[node name="RearLeft" parent="." instance=ExtResource("wheel_left")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.353, 1.288)
+
+[node name="RearRight" parent="." instance=ExtResource("wheel_right")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.353, 1.288)
+
+[node name="SmokeLeft" type="CPUParticles3D" parent="." node_paths=PackedStringArray("car", "wheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.15, 1.4)
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 1.1
+mesh = SubResource("puff")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 1.4
+scale_amount_max = 2.2
+scale_amount_curve = SubResource("puff_growth")
+color_ramp = SubResource("puff_fade")
+script = ExtResource("3")
+car = NodePath("..")
+wheel = NodePath("../RearLeft")
+
+[node name="SmokeRight" type="CPUParticles3D" parent="." node_paths=PackedStringArray("car", "wheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.15, 1.4)
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 1.1
+mesh = SubResource("puff")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 1.4
+scale_amount_max = 2.2
+scale_amount_curve = SubResource("puff_growth")
+color_ramp = SubResource("puff_fade")
+script = ExtResource("3")
+car = NodePath("..")
+wheel = NodePath("../RearRight")
+
+[node name="SkidMarks" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("car", "wheels")]
+script = ExtResource("4")
+car = NodePath("..")
+wheels = [NodePath("../FrontLeft"), NodePath("../FrontRight"), NodePath("../RearLeft"), NodePath("../RearRight")]
+
+[node name="Sound" type="Node3D" parent="." node_paths=PackedStringArray("car", "engine", "tyres")]
+script = ExtResource("5")
+car = NodePath("..")
+engine = NodePath("Engine")
+tyres = NodePath("Tyres")
+
+[node name="Engine" type="AudioStreamPlayer3D" parent="Sound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -1.4)
+
+[node name="Tyres" type="AudioStreamPlayer3D" parent="Sound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.4)

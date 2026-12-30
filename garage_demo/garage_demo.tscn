@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://garage_demo/garage_demo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/street_car/sim/sim_car_3d.tscn" id="2"]
+[ext_resource type="Script" path="res://addons/street_car/street_car_camera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://addons/car_garage/garage/car_garage.tscn" id="4"]
+[ext_resource type="Script" path="res://addons/car_garage/car_condition.gd" id="5"]
+[ext_resource type="Script" path="res://addons/car_garage/xray/car_xray.gd" id="6"]
+[ext_resource type="PackedScene" path="res://garage_demo/models/metal_tool_chest/metal_tool_chest.gltf" id="metal_tool_chest"]
+[ext_resource type="PackedScene" path="res://garage_demo/models/metal_toolbox/metal_toolbox.gltf" id="metal_toolbox"]
+[ext_resource type="PackedScene" path="res://garage_demo/models/old_tyre/old_tyre.gltf" id="old_tyre"]
+[ext_resource type="PackedScene" path="res://garage_demo/models/tool_cart/tool_cart.gltf" id="tool_cart"]
+[ext_resource type="PackedScene" path="res://garage_demo/models/worn_metal_rack/worn_metal_rack.gltf" id="worn_metal_rack"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_horizon_color = Color(0.62, 0.68, 0.74, 1)
+ground_horizon_color = Color(0.45, 0.47, 0.5, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+background_energy_multiplier = 0.7
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.78, 0.85, 1)
+ambient_light_energy = 0.38
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+
+[node name="GarageDemo" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, 28, 0)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -2.6, 3.9, -2.6)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.5
+omni_range = 8.0
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 2.6, 3.9, -2.6)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.5
+omni_range = 8.0
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -2.6, 3.9, 2.4)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.5
+omni_range = 8.0
+
+[node name="Lamp4" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 2.6, 3.9, 2.4)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.5
+omni_range = 8.0
+
+[node name="Yard" type="Node3D" parent="."]
+
+[node name="CarGarage" parent="." instance=ExtResource("4")]
+
+[node name="SimCar" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12)
+
+[node name="Condition" type="Node" parent="SimCar"]
+script = ExtResource("5")
+
+[node name="Xray" type="Node" parent="SimCar"]
+script = ExtResource("6")
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3")
+target = NodePath("../SimCar")
+
+[node name="Hud" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_font_sizes/font_size = 20
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="ToolChest" parent="Props" instance=ExtResource("metal_tool_chest")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 3.2, 0, -5.3)
+
+[node name="ToolCart" parent="Props" instance=ExtResource("tool_cart")]
+transform = Transform3D(0.3420, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.3420, -3.4, 0, -2.6)
+
+[node name="Rack" parent="Props" instance=ExtResource("worn_metal_rack")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -5.2, 0, -1.5)
+
+[node name="Rack2" parent="Props" instance=ExtResource("worn_metal_rack")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -5.2, 0, 1.2)
+
+[node name="Tyre1" parent="Props" instance=ExtResource("old_tyre")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 4.9, 0, -4.6)
+
+[node name="Tyre2" parent="Props" instance=ExtResource("old_tyre")]
+transform = Transform3D(0.7660, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.7660, 4.9, 0.2, -4.6)
+
+[node name="Toolbox" parent="Props" instance=ExtResource("metal_toolbox")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -1.6, 0, -5.2)
+
